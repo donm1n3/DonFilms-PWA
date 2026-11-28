@@ -35,7 +35,28 @@
   .shell { width: 100%; max-width: 1000px; margin: 0 auto; padding: 28px 24px 48px;
     position: relative; z-index: 1; }
 
-  #autumnLayer { position: fixed; inset: 0; pointer-events: none; overflow: hidden;
+  #bgGlow {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background: transparent;
+    transition: background .8s var(--ease);
+  }
+  body.autumn-mode #bgGlow {
+    background:
+      radial-gradient(900px 520px at 50% -15%, rgba(255,130,60,.16), transparent 65%),
+      radial-gradient(700px 420px at 100% 0%, rgba(255,55,95,.10), transparent 65%);
+  }
+  body.winter-mode #bgGlow {
+    background:
+      radial-gradient(900px 520px at 50% -15%, rgba(120,180,255,.16), transparent 65%),
+      radial-gradient(700px 420px at 100% 0%, rgba(90,140,255,.10), transparent 65%);
+  }
+  body.spring-mode #bgGlow {
+    background:
+      radial-gradient(900px 520px at 50% -15%, rgba(255,160,200,.16), transparent 65%),
+      radial-gradient(700px 420px at 100% 0%, rgba(150,220,160,.10), transparent 65%);
+  }
+
+    #autumnLayer { position: fixed; inset: 0; pointer-events: none; overflow: hidden;
     z-index: 0; display: none; }
   body.autumn-mode #autumnLayer { display: block; }
   .autumn-item {
@@ -48,6 +69,44 @@
     100% { transform: translate3d(calc(var(--sway, 0px) * -1), 105vh, 0) rotate(360deg); }
   }
 
+  @keyframes winterFall {
+    0%   { transform: translate3d(0, -60px, 0) rotate(0deg); }
+    50%  { transform: translate3d(var(--sway, 0px), 55vh, 0) rotate(90deg); }
+    100% { transform: translate3d(calc(var(--sway, 0px) * -1), 105vh, 0) rotate(180deg); }
+  }
+  @keyframes springFall {
+    0%   { transform: translate3d(0, -60px, 0) rotate(0deg); }
+    50%  { transform: translate3d(var(--sway, 0px), 55vh, 0) rotate(-180deg); }
+    100% { transform: translate3d(calc(var(--sway, 0px) * -1), 105vh, 0) rotate(-360deg); }
+  }
+  .winter-item {
+    position: absolute; top: -20px; border-radius: 50%;
+    background: #fff; opacity: .85;
+    box-shadow: 0 0 6px rgba(255,255,255,.7);
+    will-change: transform; user-select: none;
+    animation-name: winterFall; animation-timing-function: linear; animation-iteration-count: infinite;
+  }
+  .spring-item {
+    position: absolute; top: -20px; border-radius: 50% 0 50% 50%;
+    background: radial-gradient(circle at 30% 30%, #ffd1e6, #ff8fc0);
+    box-shadow: 0 0 6px rgba(255,143,192,.5);
+    will-change: transform; user-select: none;
+    animation-name: springFall; animation-timing-function: linear; animation-iteration-count: infinite;
+  }
+  .winter-item--flake {
+    position: absolute; top: -20px;
+    color: #eaf4ff; text-align: center; line-height: 1;
+    text-shadow: 0 0 8px rgba(180,220,255,.9);
+    will-change: transform; user-select: none;
+    animation-name: winterFall; animation-timing-function: linear; animation-iteration-count: infinite;
+  }
+  .spring-item--light {
+    position: absolute; top: -20px; border-radius: 50% 0 50% 50%;
+    background: radial-gradient(circle at 30% 30%, #fff0f6, #ffc2dd);
+    box-shadow: 0 0 6px rgba(255,194,221,.5);
+    will-change: transform; user-select: none;
+    animation-name: springFall; animation-timing-function: linear; animation-iteration-count: infinite;
+  }
   .topbar {
     display: flex; align-items: center; gap: 12px;
     padding: 14px 18px; margin-bottom: 36px; border: 1px solid var(--border);
@@ -66,11 +125,25 @@
     background: linear-gradient(135deg, var(--accent), var(--accent-2));
     box-shadow: 0 6px 18px rgba(255,55,95,.45), inset 0 1px 0 rgba(255,255,255,.35);
     flex: 0 0 auto;
+    transition: background .5s var(--ease), box-shadow .5s var(--ease);
   }
   .brand-mark::after {
     content: ""; position: absolute; inset: 0; margin: auto; width: 0; height: 0;
     border-left: 8px solid #fff; border-top: 5px solid transparent; border-bottom: 5px solid transparent;
     transform: translateX(1px);
+  }
+  /* Лого под сезон */
+  body.autumn-mode .brand-mark {
+    background: linear-gradient(135deg, #ff9944, #d4541a);
+    box-shadow: 0 6px 18px rgba(255,153,68,.45), inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  body.winter-mode .brand-mark {
+    background: linear-gradient(135deg, #7fb8ff, #3d6bd6);
+    box-shadow: 0 6px 18px rgba(127,184,255,.45), inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  body.spring-mode .brand-mark {
+    background: linear-gradient(135deg, #ff9ec4, #e85c9a);
+    box-shadow: 0 6px 18px rgba(255,158,196,.45), inset 0 1px 0 rgba(255,255,255,.35);
   }
   .brand-name { font-size: 15px; font-weight: 700; letter-spacing: .16em; }
   .topbar-actions { display: flex; gap: 6px; flex-wrap: nowrap; }
@@ -83,7 +156,11 @@
     background: rgba(255,255,255,.04); color: var(--text); font-size: 18px;
     cursor: pointer; transition: all .25s var(--ease);
   }
+  .autumn-btn { transition: all .4s var(--ease); }
   .autumn-btn:hover, .sync-btn:hover { background: rgba(255,255,255,.1); transform: translateY(-1px); }
+  body.autumn-mode .sync-btn:hover { border-color: rgba(255,153,68,.5); }
+  body.winter-mode .sync-btn:hover { border-color: rgba(127,184,255,.5); }
+  body.spring-mode .sync-btn:hover { border-color: rgba(255,158,196,.5); }
   .autumn-btn.is-active {
     background: linear-gradient(135deg, #ff9944, #d4541a);
     border-color: transparent; box-shadow: 0 6px 20px rgba(255,153,68,.45);
@@ -103,8 +180,31 @@
     transition: transform .2s var(--ease), box-shadow .2s var(--ease), filter .2s var(--ease);
   }
   .btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 14px 32px rgba(255,55,95,.42), inset 0 1px 0 rgba(255,255,255,.25); }
+  .search .btn { transition: transform .2s var(--ease), box-shadow .5s var(--ease), filter .2s var(--ease), background .5s var(--ease); }
   .btn:active:not(:disabled) { transform: translateY(0) scale(.985); }
   .btn:disabled { filter: grayscale(.45) brightness(.7); cursor: not-allowed; }
+    /* Сезонная окраска кнопки «Смотреть» */
+  body.autumn-mode .search .btn {
+    background: linear-gradient(135deg, #ff9944, #d4541a);
+    box-shadow: 0 10px 24px rgba(255,153,68,.30), inset 0 1px 0 rgba(255,255,255,.25);
+  }
+  body.autumn-mode .search .btn:hover:not(:disabled) {
+    box-shadow: 0 14px 32px rgba(255,153,68,.42), inset 0 1px 0 rgba(255,255,255,.25);
+  }
+  body.winter-mode .search .btn {
+    background: linear-gradient(135deg, #7fb8ff, #3d6bd6);
+    box-shadow: 0 10px 24px rgba(127,184,255,.30), inset 0 1px 0 rgba(255,255,255,.25);
+  }
+  body.winter-mode .search .btn:hover:not(:disabled) {
+    box-shadow: 0 14px 32px rgba(127,184,255,.42), inset 0 1px 0 rgba(255,255,255,.25);
+  }
+  body.spring-mode .search .btn {
+    background: linear-gradient(135deg, #ff9ec4, #e85c9a);
+    box-shadow: 0 10px 24px rgba(255,158,196,.30), inset 0 1px 0 rgba(255,255,255,.25);
+  }
+  body.spring-mode .search .btn:hover:not(:disabled) {
+    box-shadow: 0 14px 32px rgba(255,158,196,.42), inset 0 1px 0 rgba(255,255,255,.25);
+  }
 
   .btn-ghost {
     height: 44px; padding: 0 22px; border: 1px solid var(--border-strong); border-radius: 12px;
@@ -478,6 +578,32 @@
     .extras { margin-top: 20px; padding-top: 40px; }
     #activityBtn { position: static; margin-bottom: 10px; }
   }
+
+.mode-menu {
+  position: absolute; min-width: 160px; padding: 6px;
+  background: #17171f; border: 1px solid var(--border-strong); border-radius: 12px;
+  box-shadow: 0 14px 40px rgba(0,0,0,.75); z-index: 9998;
+  display: flex; flex-direction: column; gap: 2px; animation: fade .15s var(--ease);
+}
+.mode-menu-item {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; height: 38px; padding: 0 10px;
+  border: 0; border-radius: 8px; background: transparent; color: var(--text);
+  font: inherit; font-size: 13.5px; font-weight: 500; text-align: left; cursor: pointer;
+  transition: background .15s var(--ease);
+}
+.mode-menu-item:hover { background: rgba(255,255,255,.08); }
+.mode-menu-icon { font-size: 15px; width: 20px; text-align: center; }
+.mode-menu-label { flex: 1; }
+.mode-menu-check { color: var(--accent); font-weight: 700; opacity: 0; transition: opacity .15s; }
+.mode-menu-item.is-active { background: rgba(255,55,95,.14); color: #fff; }
+.mode-menu-item.is-active .mode-menu-check { opacity: 1; }
+.autumn-btn.is-mode-winter { background: linear-gradient(135deg, #7fb8ff, #3d6bd6);
+  border-color: transparent; box-shadow: 0 6px 20px rgba(127,184,255,.45); color:#fff; }
+.autumn-btn.is-mode-spring { background: linear-gradient(135deg, #9be08a, #3faa5c);
+  border-color: transparent; box-shadow: 0 6px 20px rgba(155,224,138,.45); color:#fff; }
+body.winter-mode #autumnLayer, body.spring-mode #autumnLayer { display: block; }
+
 </style>
 </head>
 <body>
@@ -491,6 +617,7 @@
   </defs>
 </svg>
 
+<div id="bgGlow" aria-hidden="true"></div>
 <div id="autumnLayer" aria-hidden="true"></div>
 
 <main class="shell">
@@ -506,7 +633,8 @@
       <button class="btn-ghost btn-nav" id="catalogBtn" type="button">Каталог</button>
     </nav>
     <span class="brand-tag">локальная кинотека</span>
-    <button class="autumn-btn" id="autumnBtn" type="button" title="Осенний режим">🍁</button>
+    <button class="autumn-btn" id="autumnBtn" type="button"
+        title="Оформление" aria-haspopup="true" aria-expanded="false">🍁</button>
     <button class="sync-btn" id="syncBtn" type="button" title="Источники данных">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M21 12a9 9 0 0 1-15.5 6.4L3 16"/><path d="M3 12a9 9 0 0 1 15.5-6.4L21 8"/><path d="M3 21v-5h5"/><path d="M21 3v5h-5"/>
@@ -723,6 +851,18 @@
 
 <input type="file" id="importFile" accept="application/json,.json" hidden />
 
+<div class="mode-menu" id="modeMenu" hidden role="menu">
+  <button class="mode-menu-item" type="button" data-mode="autumn" role="menuitemradio">
+    <span class="mode-menu-icon">🍁</span><span class="mode-menu-label">Осень</span><span class="mode-menu-check">✓</span>
+  </button>
+  <button class="mode-menu-item" type="button" data-mode="winter" role="menuitemradio">
+    <span class="mode-menu-icon">❄️</span><span class="mode-menu-label">Зима</span><span class="mode-menu-check">✓</span>
+  </button>
+  <button class="mode-menu-item" type="button" data-mode="spring" role="menuitemradio">
+    <span class="mode-menu-icon">🌸</span><span class="mode-menu-label">Весна</span><span class="mode-menu-check">✓</span>
+  </button>
+</div>
+
 <!-- ОКНО ИСТОЧНИКОВ -->
 <div class="modal-backdrop" id="syncModal" hidden>
   <div class="modal" style="max-width: 620px;">
@@ -806,6 +946,12 @@ const USER_KEY         = 'donfilms_user_v1';
 const HIDE_YEAR_KEY    = 'donfilms_hide_year';
 const HIDE_COUNT_KEY   = 'donfilms_hide_count';
 const PLANNED_COL_ID   = 'col_planned';
+const MODE_KEY = 'donfilms_season_mode';
+const SEASON_MODES = {
+  autumn: { bodyClass: 'autumn-mode', icon: '🍁', label: 'Осень' },
+  winter: { bodyClass: 'winter-mode', icon: '❄️', label: 'Зима' },
+  spring: { bodyClass: 'spring-mode', icon: '🌸', label: 'Весна' }
+};
 
 const DEFAULT_SOURCE = {
   id: 'src_default',
@@ -816,6 +962,88 @@ const DEFAULT_SOURCE = {
   owner: '', repo: '', branch: '',
   path: '', savesPath: ''
 };
+
+let currentMode = null;
+function loadMode() { const v = localStorage.getItem(MODE_KEY); return SEASON_MODES[v] ? v : null; }
+function applyMode(mode) {
+  Object.values(SEASON_MODES).forEach(m => document.body.classList.remove(m.bodyClass));
+  els.autumnBtn.classList.remove('is-active', 'is-mode-autumn', 'is-mode-winter', 'is-mode-spring');
+  if (mode && SEASON_MODES[mode]) {
+    document.body.classList.add(SEASON_MODES[mode].bodyClass);
+    els.autumnBtn.classList.add('is-active', 'is-mode-' + mode);
+    els.autumnBtn.textContent = SEASON_MODES[mode].icon;
+    els.autumnBtn.title = SEASON_MODES[mode].label + ' — нажмите, чтобы выключить';
+  } else {
+    els.autumnBtn.textContent = '🍁';
+    els.autumnBtn.title = 'Оформление';
+  }
+  els.modeMenu.querySelectorAll('.mode-menu-item').forEach(item => {
+    item.classList.toggle('is-active', item.dataset.mode === mode);
+  });
+  spawnSeasonFx(mode);
+  currentMode = mode;
+  if (mode) localStorage.setItem(MODE_KEY, mode); else localStorage.removeItem(MODE_KEY);
+}
+function spawnSeasonFx(mode) {
+  const layer = els.autumnLayer;
+  if (!layer) return;
+  layer.innerHTML = '';
+  if (!mode) return;
+
+  const isMobile = window.matchMedia('(max-width: 640px)').matches;
+  const count = isMobile ? 18 : 30;
+
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement('div');
+    const size = mode === 'winter'
+      ? 3 + Math.random() * 4          // снежинки 3–7px
+      : 8 + Math.random() * 10;        // цветы 8–18px
+
+    if (mode === 'autumn') {
+      el.className = 'autumn-item';
+      el.textContent = ['🍁','🍂'][Math.floor(Math.random()*2)];
+      el.style.fontSize = (14 + Math.random() * 14) + 'px';
+    } else if (mode === 'winter') {
+      if (Math.random() < 0.5) {
+        el.className = 'winter-item';
+        el.style.width = el.style.height = size + 'px';
+      } else {
+        el.className = 'winter-item--flake';
+        el.style.fontSize = (10 + Math.random() * 10) + 'px';
+        el.textContent = '❄';
+      }
+    } else if (mode === 'spring') {
+      el.className = Math.random() < 0.5 ? 'spring-item' : 'spring-item--light';
+      el.style.width = el.style.height = size + 'px';
+    }
+
+    el.style.left = Math.random() * 100 + 'vw';
+    el.style.setProperty('--sway', (Math.random() * 120 - 60) + 'px');
+    el.style.animationDuration = (6 + Math.random() * 8) + 's';
+    el.style.animationDelay = (-Math.random() * 12) + 's';
+    el.style.opacity = mode === 'autumn' ? (0.5 + Math.random() * 0.5) : (0.6 + Math.random() * 0.4);
+    layer.appendChild(el);
+  }
+}
+function toggleMode(mode) { applyMode(currentMode === mode ? null : mode); closeModeMenu(); }
+function openModeMenu() {
+  const r = els.autumnBtn.getBoundingClientRect();
+  els.modeMenu.hidden = false;
+  els.modeMenu.style.left = Math.min(r.left, window.innerWidth - 180) + 'px';
+  els.modeMenu.style.top  = (r.bottom + window.scrollY + 6) + 'px';
+  els.autumnBtn.setAttribute('aria-expanded', 'true');
+  document.addEventListener('click', onDocClickForModeMenu, true);
+  document.addEventListener('keydown', onKeyForModeMenu);
+}
+function closeModeMenu() {
+  if (els.modeMenu.hidden) return;
+  els.modeMenu.hidden = true;
+  els.autumnBtn.setAttribute('aria-expanded', 'false');
+  document.removeEventListener('click', onDocClickForModeMenu, true);
+  document.removeEventListener('keydown', onKeyForModeMenu);
+}
+function onDocClickForModeMenu(e) { if (!els.modeMenu.contains(e.target) && !els.autumnBtn.contains(e.target)) closeModeMenu(); }
+function onKeyForModeMenu(e) { if (e.key === 'Escape') closeModeMenu(); }
 
 const CATALOG_SORTS = [
   { id: 'rating-desc', label: 'Оценка ↓' },
@@ -955,6 +1183,7 @@ const els = {
   reviewSaveBtn: document.getElementById('reviewSaveBtn'), reviewCancelBtn: document.getElementById('reviewCancelBtn'),
   importFile: document.getElementById('importFile'), autumnBtn: document.getElementById('autumnBtn'),
   autumnLayer: document.getElementById('autumnLayer'), syncBtn: document.getElementById('syncBtn'),
+  modeMenu: document.getElementById('modeMenu'),
   syncModal: document.getElementById('syncModal'),
   syncCloseBtn: document.getElementById('syncCloseBtn'),
   syncRefreshDbBtn: document.getElementById('syncRefreshDbBtn'),
@@ -2362,14 +2591,13 @@ document.addEventListener('keydown', e => {
   updateSyncUI();
 
   const autumn = localStorage.getItem('donfilms_autumn') === '1';
-  if(autumn) { document.body.classList.add('autumn-mode'); els.autumnBtn.classList.add('is-active'); }
-  els.autumnBtn.onclick = () => {
-    const on = document.body.classList.toggle('autumn-mode');
-    els.autumnBtn.classList.toggle('is-active', on);
-    localStorage.setItem('donfilms_autumn', on?'1':'0');
-    if(on) els.autumnLayer.innerHTML = Array.from({length:30}).map(()=>`<div class="autumn-item" style="left:${Math.random()*100}vw; animation-duration:${9+Math.random()*10}s; animation-delay:-${Math.random()*5}s; font-size:${14+Math.random()*20}px; --sway:${Math.random()*100-50}px;">${['🍂','🍁','🎃','🦇'][Math.floor(Math.random()*4)]}</div>`).join('');
-    else els.autumnLayer.innerHTML = '';
-  };
+  els.autumnBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (els.modeMenu.hidden) openModeMenu(); else closeModeMenu();
+  });
+  els.modeMenu.querySelectorAll('.mode-menu-item').forEach(item => {
+    item.addEventListener('click', (e) => { e.stopPropagation(); toggleMode(item.dataset.mode); });
+  });
   if(autumn) els.autumnBtn.click();
 
   setState('idle');
@@ -2425,6 +2653,7 @@ document.addEventListener('keydown', e => {
         .catch(err => console.error('PWA: Ошибка регистрации', err));
     });
   }
+  applyMode(loadMode());
 </script>
 
 </body>
