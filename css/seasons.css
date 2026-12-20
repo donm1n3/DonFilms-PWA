@@ -1,0 +1,373 @@
+/* ============================================================
+   Сезонные перекраски: фон, свечение, поиск, активность,
+   выделение текста, сезоны/серии сериала, поля ввода,
+   круг просмотра, кнопка «Смотреть», меню сезона,
+   экран ошибки, активные фильтры, селект категории, xN,
+   наведение на карточку
+   ============================================================ */
+
+body.autumn-mode {
+  --season-glow: rgba(255, 153, 68, .35);
+  --season-accent: #ff9944;
+  --season-accent-soft: rgba(255, 153, 68, .22);
+  --season-accent-border: rgba(255, 153, 68, .65);
+  --season-accent-text: #ffb07a;
+  background:
+    radial-gradient(900px 520px at 50% -15%, rgba(255,130,60,.26), transparent 60%),
+    radial-gradient(700px 500px at 0% 100%, rgba(160,90,255,.12), transparent 65%),
+    var(--bg);
+}
+body.winter-mode {
+  --season-glow: rgba(127, 184, 255, .35);
+  --season-accent: #7fb8ff;
+  --season-accent-soft: rgba(127, 184, 255, .22);
+  --season-accent-border: rgba(127, 184, 255, .65);
+  --season-accent-text: #9ab7ff;
+  background:
+    radial-gradient(900px 520px at 50% -15%, rgba(120,180,255,.30), transparent 60%),
+    radial-gradient(700px 500px at 0% 100%, rgba(90,140,255,.12), transparent 65%),
+    var(--bg);
+}
+body.spring-mode {
+  --season-glow: rgba(255, 158, 196, .35);
+  --season-accent: #ff9ec4;
+  --season-accent-soft: rgba(255, 158, 196, .22);
+  --season-accent-border: rgba(255, 158, 196, .65);
+  --season-accent-text: #ff9ec4;
+  background:
+    radial-gradient(900px 520px at 50% -15%, rgba(255,160,200,.26), transparent 60%),
+    radial-gradient(700px 500px at 0% 100%, rgba(255,160,200,.12), transparent 65%),
+    var(--bg);
+}
+
+/* Выделение текста под сезон */
+body.autumn-mode ::selection { background: rgba(255, 153, 68, .45); }
+body.winter-mode ::selection { background: rgba(127, 184, 255, .45); }
+body.spring-mode ::selection { background: rgba(255, 158, 196, .45); }
+
+#bgGlow {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background: transparent;
+  transition: background .8s var(--ease);
+}
+body.autumn-mode #bgGlow {
+  background: radial-gradient(900px 520px at 50% -15%, rgba(255,130,60,.20), transparent 65%);
+}
+body.winter-mode #bgGlow {
+  background: radial-gradient(900px 520px at 50% -15%, rgba(120,180,255,.24), transparent 65%);
+}
+body.spring-mode #bgGlow {
+  background: radial-gradient(900px 520px at 50% -15%, rgba(255,160,200,.20), transparent 65%);
+}
+
+/* Строка поиска под сезон */
+body.autumn-mode .search-field:focus-within {
+  border-color: var(--season-accent-border);
+  box-shadow: 0 0 0 4px var(--season-accent-soft), 0 12px 30px rgba(0,0,0,.35);
+}
+body.autumn-mode .search-icon { color: var(--season-accent-text); }
+
+body.winter-mode .search-field:focus-within {
+  border-color: var(--season-accent-border);
+  box-shadow: 0 0 0 4px var(--season-accent-soft), 0 12px 30px rgba(0,0,0,.35);
+}
+body.winter-mode .search-icon { color: var(--season-accent-text); }
+
+body.spring-mode .search-field:focus-within {
+  border-color: var(--season-accent-border);
+  box-shadow: 0 0 0 4px var(--season-accent-soft), 0 12px 30px rgba(0,0,0,.35);
+}
+body.spring-mode .search-icon { color: var(--season-accent-text); }
+
+/* Активность (heatmap) под сезон */
+body.autumn-mode { --heat-0:#14110d; --heat-1:#4a2a12; --heat-2:#8a4a1a; --heat-3:#ff9944; }
+body.winter-mode { --heat-0:#0d1218; --heat-1:#1c3a5f; --heat-2:#2f5f9a; --heat-3:#7fb8ff; }
+body.spring-mode { --heat-0:#140f13; --heat-1:#4a1c33; --heat-2:#8a2f5a; --heat-3:#ff9ec4; }
+body.autumn-mode .heatmap-cell[data-lvl="3"] { box-shadow: 0 0 4px var(--heat-3); }
+body.winter-mode .heatmap-cell[data-lvl="3"] { box-shadow: 0 0 4px var(--heat-3); }
+body.spring-mode .heatmap-cell[data-lvl="3"] { box-shadow: 0 0 4px var(--heat-3); }
+
+/* Количество (xN) в цвет сезона */
+body.autumn-mode .count-badge,
+body.winter-mode .count-badge,
+body.spring-mode .count-badge {
+  color: var(--season-accent-text);
+  background: var(--season-accent-soft);
+  border-color: var(--season-accent-border);
+}
+
+/* Активные фильтр-кнопки в цвет сезона — заливка внутри рамки, без внешнего кольца */
+body.autumn-mode .filter-btn.is-active,
+body.winter-mode .filter-btn.is-active,
+body.spring-mode .filter-btn.is-active {
+  background: var(--season-accent-soft);
+  border-color: var(--season-accent-border);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px var(--season-accent-border);
+}
+body.autumn-mode .filter-btn.is-active:hover,
+body.winter-mode .filter-btn.is-active:hover,
+body.spring-mode .filter-btn.is-active:hover {
+  background: var(--season-accent);
+  border-color: var(--season-accent);
+  color: #0a0a0e;
+  box-shadow: inset 0 0 0 1px var(--season-accent);
+}
+
+/* Селект категории (каталог) — без стрелки, текст по центру */
+body.autumn-mode select.filter-btn,
+body.winter-mode select.filter-btn,
+body.spring-mode select.filter-btn {
+  background-image: none;
+  text-align: center;
+  text-align-last: center;
+}
+
+/* Под цвет сезона — только когда выбрана конкретная категория (.is-active) */
+body.autumn-mode select.filter-btn.is-active,
+body.winter-mode select.filter-btn.is-active,
+body.spring-mode select.filter-btn.is-active {
+  background-color: var(--season-accent-soft);
+  border-color: var(--season-accent-border);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px var(--season-accent-border);
+}
+body.autumn-mode select.filter-btn.is-active:hover,
+body.winter-mode select.filter-btn.is-active:hover,
+body.spring-mode select.filter-btn.is-active:hover {
+  background-color: var(--season-accent);
+  border-color: var(--season-accent);
+  color: #0a0a0e;
+  box-shadow: inset 0 0 0 1px var(--season-accent);
+}
+body.autumn-mode select.filter-btn:focus,
+body.winter-mode select.filter-btn:focus,
+body.spring-mode select.filter-btn:focus {
+  outline: none;
+  border-color: var(--season-accent-border);
+  box-shadow: inset 0 0 0 1px var(--season-accent-border);
+}
+body.autumn-mode select.filter-btn.is-active:focus,
+body.winter-mode select.filter-btn.is-active:focus,
+body.spring-mode select.filter-btn.is-active:focus {
+  border-color: var(--season-accent-border);
+  box-shadow: inset 0 0 0 1px var(--season-accent-border);
+}
+body.autumn-mode select.filter-btn option,
+body.winter-mode select.filter-btn option,
+body.spring-mode select.filter-btn option {
+  background: #14141a;
+  color: var(--text);
+  text-align: left;
+}
+
+/* Сезон/серии сериала: активный сезон, просмотренные серии, «весь сезон» */
+body.autumn-mode .season-btn.is-active,
+body.winter-mode .season-btn.is-active,
+body.spring-mode .season-btn.is-active {
+  color: #fff;
+  border-color: var(--season-accent-border);
+  background: var(--season-accent-soft);
+  box-shadow: inset 0 0 0 1px var(--season-accent-border);
+}
+body.autumn-mode .season-toggle-btn.is-active,
+body.winter-mode .season-toggle-btn.is-active,
+body.spring-mode .season-toggle-btn.is-active {
+  color: var(--season-accent-text);
+  border-color: var(--season-accent-border);
+  background: var(--season-accent-soft);
+  box-shadow: inset 0 0 0 1px var(--season-accent-border);
+}
+body.autumn-mode .ep-btn.is-watched,
+body.winter-mode .ep-btn.is-watched,
+body.spring-mode .ep-btn.is-watched {
+  color: #0a0a0e;
+  background: var(--season-accent);
+  border-color: transparent;
+  font-weight: 700;
+}
+body.autumn-mode .ep-btn.is-watched:hover,
+body.winter-mode .ep-btn.is-watched:hover,
+body.spring-mode .ep-btn.is-watched:hover {
+  filter: brightness(1.08);
+}
+
+/* Поля ввода (заметка, словарь, отзыв, поиск в сборнике) под сезон */
+body.autumn-mode .extra-editor textarea:focus,
+body.winter-mode .extra-editor textarea:focus,
+body.spring-mode .extra-editor textarea:focus {
+  border-color: var(--season-accent-border);
+  box-shadow: 0 0 0 3px var(--season-accent-soft);
+}
+body.autumn-mode .collection-search:focus,
+body.winter-mode .collection-search:focus,
+body.spring-mode .collection-search:focus {
+  border-color: var(--season-accent-border);
+  background: rgba(255,255,255,.05);
+  box-shadow: 0 0 0 3px var(--season-accent-soft);
+}
+
+/* Круг просмотра сериала (donut) под сезон */
+body.autumn-mode .donut-fill,
+body.winter-mode .donut-fill,
+body.spring-mode .donut-fill {
+  stroke: var(--season-accent);
+  filter: drop-shadow(0 0 4px var(--season-accent-soft));
+}
+
+/* Меню выбора сезона: галочка и активный пункт в цвет сезона */
+body.autumn-mode .mode-menu-item.is-active,
+body.winter-mode .mode-menu-item.is-active,
+body.spring-mode .mode-menu-item.is-active {
+  background: var(--season-accent-soft);
+  color: #fff;
+}
+body.autumn-mode .mode-menu-check,
+body.winter-mode .mode-menu-check,
+body.spring-mode .mode-menu-check {
+  color: var(--season-accent);
+}
+
+/* Экран «Ничего не найдено» под сезон */
+body.autumn-mode #stateError .badge--error,
+body.winter-mode #stateError .badge--error,
+body.spring-mode #stateError .badge--error {
+  color: var(--season-accent-text);
+  border-color: var(--season-accent-border);
+  background: var(--season-accent-soft);
+}
+body.autumn-mode #stateError h2,
+body.winter-mode #stateError h2,
+body.spring-mode #stateError h2 {
+  color: var(--season-accent-text);
+}
+
+/* Сезонные слои (осень/зима/весна) */
+#autumnLayer { position: fixed; inset: 0; pointer-events: none; overflow: hidden;
+  z-index: 0; display: none; }
+body.autumn-mode #autumnLayer { display: block; }
+.autumn-item {
+  position: absolute; top: -60px; will-change: transform; user-select: none;
+  animation-name: autumnFall; animation-timing-function: linear; animation-iteration-count: infinite;
+}
+@keyframes autumnFall {
+  0%   { transform: translate3d(0, -60px, 0) rotate(0deg); }
+  50%  { transform: translate3d(var(--sway, 0px), 55vh, 0) rotate(180deg); }
+  100% { transform: translate3d(calc(var(--sway, 0px) * -1), 105vh, 0) rotate(360deg); }
+}
+@keyframes winterFall {
+  0%   { transform: translate3d(0, -60px, 0) rotate(0deg); }
+  50%  { transform: translate3d(var(--sway, 0px), 55vh, 0) rotate(90deg); }
+  100% { transform: translate3d(calc(var(--sway, 0px) * -1), 105vh, 0) rotate(180deg); }
+}
+@keyframes springFall {
+  0%   { transform: translate3d(0, -60px, 0) rotate(0deg); }
+  50%  { transform: translate3d(var(--sway, 0px), 55vh, 0) rotate(-180deg); }
+  100% { transform: translate3d(calc(var(--sway, 0px) * -1), 105vh, 0) rotate(-360deg); }
+}
+.winter-item {
+  position: absolute; top: -20px; border-radius: 50%;
+  background: #fff; opacity: .85;
+  box-shadow: 0 0 6px rgba(255,255,255,.7);
+  will-change: transform; user-select: none;
+  animation-name: winterFall; animation-timing-function: linear; animation-iteration-count: infinite;
+}
+.spring-item {
+  position: absolute; top: -20px; border-radius: 50% 0 50% 50%;
+  background: radial-gradient(circle at 30% 30%, #ffd1e6, #ff8fc0);
+  box-shadow: 0 0 6px rgba(255,143,192,.5);
+  will-change: transform; user-select: none;
+  animation-name: springFall; animation-timing-function: linear; animation-iteration-count: infinite;
+}
+.winter-item--flake {
+  position: absolute; top: -20px;
+  color: #eaf4ff; text-align: center; line-height: 1;
+  text-shadow: 0 0 8px rgba(180,220,255,.9);
+  will-change: transform; user-select: none;
+  animation-name: winterFall; animation-timing-function: linear; animation-iteration-count: infinite;
+}
+.spring-item--light {
+  position: absolute; top: -20px; border-radius: 50% 0 50% 50%;
+  background: radial-gradient(circle at 30% 30%, #fff0f6, #ffc2dd);
+  box-shadow: 0 0 6px rgba(255,194,221,.5);
+  will-change: transform; user-select: none;
+  animation-name: springFall; animation-timing-function: linear; animation-iteration-count: infinite;
+}
+
+/* Лого под сезон */
+body.autumn-mode .brand-mark {
+  background: linear-gradient(135deg, #ff9944, #d4541a);
+  box-shadow: 0 6px 18px rgba(255,153,68,.45), inset 0 1px 0 rgba(255,255,255,.35);
+}
+body.winter-mode .brand-mark {
+  background: linear-gradient(135deg, #7fb8ff, #3d6bd6);
+  box-shadow: 0 6px 18px rgba(127,184,255,.45), inset 0 1px 0 rgba(255,255,255,.35);
+}
+body.spring-mode .brand-mark {
+  background: linear-gradient(135deg, #ff9ec4, #e85c9a);
+  box-shadow: 0 6px 18px rgba(255,158,196,.45), inset 0 1px 0 rgba(255,255,255,.35);
+}
+
+/* Кнопка синхронизации */
+body.autumn-mode .sync-btn:hover { border-color: rgba(255,153,68,.5); }
+body.winter-mode .sync-btn:hover { border-color: rgba(127,184,255,.5); }
+body.spring-mode .sync-btn:hover { border-color: rgba(255,158,196,.5); }
+
+/* Кнопка «Смотреть» под сезон — градиент и свечение цвета сезона (как в старом index.html) */
+body.autumn-mode .search .btn,
+body.winter-mode .search .btn,
+body.spring-mode .search .btn {
+  border: 0;
+  color: #fff;
+  transition: transform .2s var(--ease), box-shadow .2s var(--ease), filter .2s var(--ease);
+}
+body.autumn-mode .search .btn {
+  background: linear-gradient(135deg, #ff9944, #d4541a);
+  box-shadow: 0 10px 24px rgba(255,153,68,.30), inset 0 1px 0 rgba(255,255,255,.25);
+}
+body.autumn-mode .search .btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 32px rgba(255,153,68,.42), inset 0 1px 0 rgba(255,255,255,.25);
+}
+body.winter-mode .search .btn {
+  background: linear-gradient(135deg, #7fb8ff, #3d6bd6);
+  box-shadow: 0 10px 24px rgba(127,184,255,.30), inset 0 1px 0 rgba(255,255,255,.25);
+}
+body.winter-mode .search .btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 32px rgba(127,184,255,.42), inset 0 1px 0 rgba(255,255,255,.25);
+}
+body.spring-mode .search .btn {
+  background: linear-gradient(135deg, #ff9ec4, #e85c9a);
+  box-shadow: 0 10px 24px rgba(255,158,196,.30), inset 0 1px 0 rgba(255,255,255,.25);
+}
+body.spring-mode .search .btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 32px rgba(255,158,196,.42), inset 0 1px 0 rgba(255,255,255,.25);
+}
+
+/* Наведение на карточку фильма и треугольник справа — под цвет сезона */
+body.autumn-mode .result-item:hover,
+body.winter-mode .result-item:hover,
+body.spring-mode .result-item:hover {
+  background: var(--season-accent-soft);
+  border-color: var(--season-accent-border);
+}
+body.autumn-mode .result-item.is-drag-over,
+body.winter-mode .result-item.is-drag-over,
+body.spring-mode .result-item.is-drag-over {
+  border-color: var(--season-accent-border);
+  box-shadow: inset 0 0 0 2px var(--season-accent-soft);
+}
+body.autumn-mode .result-item:hover .result-arrow,
+body.winter-mode .result-item:hover .result-arrow,
+body.spring-mode .result-item:hover .result-arrow {
+  color: var(--season-accent);
+}
+
+/* Кнопка сезона (иконка) */
+.autumn-btn.is-mode-winter { background: linear-gradient(135deg, #7fb8ff, #3d6bd6);
+  border-color: transparent; box-shadow: 0 6px 20px rgba(127,184,255,.45); color:#fff; }
+.autumn-btn.is-mode-spring { background: linear-gradient(135deg, #9be08a, #3faa5c);
+  border-color: transparent; box-shadow: 0 6px 20px rgba(155,224,138,.45); color:#fff; }
+body.winter-mode #autumnLayer, body.spring-mode #autumnLayer { display: block; }

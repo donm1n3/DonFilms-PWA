@@ -1,0 +1,40 @@
+.extras {
+  margin-top: 30px;
+  display: flex; flex-direction: column; gap: 12px;
+  position: relative; z-index: 1;
+  border-top: 1px solid var(--border);
+  padding-top: 40px;
+}
+.extra-block {
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .025);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05);
+  padding: 14px 16px;
+}
+.extra-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.extra-title { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.extra-body { margin-top: 10px; font-size: 14px; line-height: 1.55; color: var(--text); white-space: pre-wrap; word-break: break-word; }
+.extra-editor { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+.extra-editor textarea {
+  width: 100%; min-height: 80px; padding: 10px 12px;
+  border: 1px solid var(--border); border-radius: 10px;
+  background: rgba(0,0,0,.35); color: var(--text);
+  font: inherit; font-size: 13px; line-height: 1.5; resize: vertical; outline: none;
+  transition: border-color .2s var(--ease), box-shadow .2s var(--ease);
+}
+.extra-editor textarea:focus { border-color: rgba(255,55,95,.5); box-shadow: 0 0 0 3px rgba(255,55,95,.1); }
+.editor-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+
+.dict-line { font-size: 14px; line-height: 1.7; padding: 3px 0; border-bottom: 1px dashed rgba(255,255,255,.06); }
+.dict-line:last-child { border-bottom: 0; }
+.dict-word { font-weight: 600; color: var(--text); }
+.dict-dash { color: var(--muted); margin: 0 4px; }
+.dict-trans { color: var(--blue); }
+
+@media (max-width: 640px) {
+  .extras { margin-top: 20px; padding-top: 40px; }
+}

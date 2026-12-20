@@ -1,0 +1,45 @@
+.search { display: flex; gap: 12px; margin-bottom: 22px; }
+.search-field {
+  flex: 1; display: flex; align-items: center; gap: 12px; height: 58px; padding: 0 18px;
+  border: 1px solid var(--border); border-radius: 16px; background: var(--panel);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  transition: border-color .25s var(--ease), box-shadow .25s var(--ease), background .25s var(--ease);
+}
+.search-field:focus-within {
+  border-color: rgba(255,55,95,.55); background: rgba(255,255,255,.06);
+  box-shadow: 0 0 0 4px rgba(255,55,95,.12), 0 12px 30px rgba(0,0,0,.35);
+}
+.search-icon { width: 18px; height: 18px; color: var(--muted); flex: 0 0 auto; }
+.search input {
+  flex: 1; height: 100%; border: 0; outline: 0; background: transparent; color: var(--text);
+  font: inherit; font-size: 16px; letter-spacing: .01em;
+}
+.search input::placeholder { color: #5c5c66; }
+
+/* Селект категории в стиле интерфейса — без стрелки, текст по центру */
+select.filter-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  padding: 0 12px;
+  text-align: center;
+  text-align-last: center;
+  background-color: rgba(255,255,255,.04);
+  background-image: none;
+  color: var(--text);
+  cursor: pointer;
+}
+select.filter-btn:hover {
+  background-color: rgba(255,255,255,.08);
+  border-color: rgba(255,255,255,.3);
+  color: var(--text);
+}
+select.filter-btn:focus {
+  outline: none;
+  border-color: rgba(255,55,95,.55);
+  box-shadow: 0 0 0 3px rgba(255,55,95,.12);
+}
+select.filter-btn option {
+  background: #14141a;
+  color: var(--text);
+}

@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DonFilms — локальная кинотека</title>
+<link rel="stylesheet" href="css/base.css" />
+<link rel="stylesheet" href="css/topbar.css" />
+<link rel="stylesheet" href="css/search.css" />
+<link rel="stylesheet" href="css/player.css" />
+<link rel="stylesheet" href="css/caption.css" />
+<link rel="stylesheet" href="css/series.css" />
+<link rel="stylesheet" href="css/extras.css" />
+<link rel="stylesheet" href="css/heatmap.css" />
+<link rel="stylesheet" href="css/modals.css" />
+<link rel="stylesheet" href="css/seasons.css" />
+<link rel="stylesheet" href="css/skeuo.css" />
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="donutGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ff375f"/>
+      <stop offset="100%" stop-color="#ff7a45"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<div id="bgGlow" aria-hidden="true"></div>
+<div id="autumnLayer" aria-hidden="true"></div>
+
+<main class="shell">
+  <header class="topbar">
+    <button class="brand" id="brandBtn" type="button" title="На главную">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">DONFILMS</span>
+    </button>
+    <nav class="topbar-actions">
+      <button class="btn-ghost btn-nav" id="historyBtn" type="button">История</button>
+      <button class="btn-ghost btn-nav" id="libraryBtn" type="button">Библиотека</button>
+      <button class="btn-ghost btn-nav" id="collectionsBtn" type="button">Сборники</button>
+      <button class="btn-ghost btn-nav" id="catalogBtn" type="button">Каталог</button>
+    </nav>
+    <span class="brand-tag">локальная кинотека</span>
+    <button class="autumn-btn" id="autumnBtn" type="button"
+        title="Оформление" aria-haspopup="true" aria-expanded="false"></button>
+    <button class="sync-btn" id="syncBtn" type="button" title="Источники данных">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 12a9 9 0 0 1-15.5 6.4L3 16"/><path d="M3 12a9 9 0 0 1 15.5-6.4L21 8"/><path d="M3 21v-5h5"/><path d="M21 3v5h-5"/>
+      </svg>
+    </button>
+  </header>
+
+  <form class="search" id="searchForm" autocomplete="off">
+    <label class="search-field">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path>
+      </svg>
+      <input id="queryInput" type="text" placeholder="Фильм, сериал или год — например, 2008" spellcheck="false" autofocus />
+    </label>
+    <button class="btn" id="submitBtn" type="submit">Смотреть</button>
+  </form>
+
+  <section class="player" aria-label="Плеер">
+    <div class="state" id="stateIdle">
+      <div class="badge badge--play">
+        <svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true">
+          <path d="M8 5.14v13.72c0 .8.87 1.3 1.55.89l10.9-6.86a1.04 1.04 0 0 0 0-1.78L9.55 4.25A1.04 1.04 0 0 0 8 5.14Z"/>
+        </svg>
+      </div>
+      <h2>Готово к просмотру</h2>
+      <p>Введите название фильма, сериала или год.</p>
+    </div>
+    <div class="state" id="stateLoading" hidden>
+      <div class="spinner" aria-hidden="true"></div><h2>Загружаем…</h2>
+    </div>
+    <div class="state" id="stateError" hidden>
+      <div class="badge badge--error">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"></circle><path d="M12 7.5v5.5"></path></svg>
+      </div>
+      <h2>Ничего не найдено</h2><p id="errorText"></p>
+    </div>
+    <div class="state state--results" id="stateResults" hidden>
+      <h2>Найдено несколько вариантов</h2><p>Выберите нужный.</p>
+      <div class="results-list" id="resultsList"></div>
+    </div>
+
+    <div class="state state--results" id="stateHistory" hidden>
+      <h2>История просмотра</h2>
+      <p class="history-empty" id="historyEmpty">Вы пока ничего не смотрели.</p>
+      <div class="results-list" id="historyList"></div>
+      <div class="btn-row">
+        <button class="btn-ghost" id="historyBackBtn" type="button">Назад</button>
+        <button class="btn-ghost" id="historyImportBtn" type="button">Импорт</button>
+        <button class="btn-ghost" id="historyExportBtn" type="button">Экспорт</button>
+        <button class="btn-ghost btn-ghost--danger" id="historyClearBtn" type="button">Очистить</button>
+      </div>
+    </div>
+
+    <div class="state state--results" id="stateLibrary" hidden>
+      <button class="btn-ghost btn-tiny" id="activityBtn" type="button">📊 Активность</button>
+      <h2 style="margin-top: 10px;">Библиотека</h2>
+      <div class="filter-row">
+        <button class="filter-btn" id="libraryYearBtn" type="button">Скрыть год</button>
+        <button class="filter-btn" id="libraryCountBtn" type="button">Скрыть кол-во</button>
+      </div>
+      <p class="history-empty" id="libraryEmpty">Библиотека пуста.</p>
+      <div class="results-list" id="libraryList"></div>
+      <div class="btn-row">
+        <button class="btn-ghost" id="libraryBackBtn" type="button">Назад</button>
+      </div>
+    </div>
+
+    <div class="state state--results" id="stateActivity" hidden>
+      <h2>Активность</h2>
+      <p>Наведите на квадратик, чтобы увидеть детали.</p>
+      <div class="activity-container" style="margin-top:20px;">
+        <div class="heatmap-wrap">
+          <div style="display:flex; flex-direction:column;">
+            <div style="height:14px; margin-bottom:4px;"></div>
+            <div class="heatmap-days-labels">
+              <div>Пн</div><div>Ср</div><div>Пт</div>
+            </div>
+          </div>
+          <div>
+            <div class="heatmap-months" id="heatmapMonths"></div>
+            <div class="heatmap-grid" id="heatmapGrid"></div>
+          </div>
+        </div>
+      </div>
+      <div class="btn-row" style="margin-top:20px;">
+        <button class="btn-ghost" id="activityBackBtn" type="button">Назад</button>
+      </div>
+    </div>
+
+    <div class="state state--results" id="stateCollections" hidden>
+      <h2>Сборники</h2>
+      <p class="history-empty" id="collectionsEmpty">Пока нет сборников.</p>
+      <div class="results-list" id="collectionsList"></div>
+      <div class="btn-row">
+        <button class="btn-ghost" id="collectionsBackBtn" type="button">Назад</button>
+        <button class="btn-ghost" id="collectionsCreateBtn" type="button">Создать сборник</button>
+      </div>
+    </div>
+
+    <div class="state state--results" id="stateCollectionDetail" hidden>
+      <h2 id="collectionDetailTitle"></h2>
+      <div class="filter-row">
+        <button class="filter-btn" id="collectionYearBtn" type="button">Скрыть год</button>
+        <button class="filter-btn" id="collectionFilterBtn" type="button">Скрыть отмеченные</button>
+      </div>
+      <input id="collectionSearch" class="collection-search" type="text" placeholder="Поиск для добавления…" spellcheck="false" hidden />
+      <div class="results-list" id="collectionItemsList"></div>
+      <div class="btn-row">
+        <button class="btn-ghost" id="collectionDetailBackBtn" type="button">Назад</button>
+        <button class="btn-ghost" id="collectionAddBtn" type="button">Добавить</button>
+        <button class="btn-ghost btn-ghost--danger" id="collectionDeleteBtn" type="button">Удалить сборник</button>
+      </div>
+    </div>
+
+    <div class="state state--results" id="stateCatalog" hidden>
+      <h2>Каталог</h2>
+      <div class="filter-row">
+        <select id="catalogCategorySelect" class="filter-btn" style="padding:0 12px;">
+          <option value="">Все категории</option>
+        </select>
+        <button class="filter-btn" id="catalogFilterBtn" type="button">Скрыть отмеченные</button>
+        <button class="filter-btn" id="catalogYearBtn" type="button">Скрыть год</button>
+        <button class="filter-btn" id="catalogSortBtn" type="button">Оценка ↓</button>
+      </div>
+      <p class="history-empty" id="catalogEmpty" hidden>База пуста.</p>
+      <div class="results-list" id="catalogList"></div>
+      <div class="btn-row">
+        <button class="btn-ghost" id="catalogBackBtn" type="button">Назад</button>
+      </div>
+    </div>
+
+    <iframe id="playerFrame" class="player-frame" title="Видеоплеер" frameborder="0" referrerpolicy="no-referrer" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen hidden></iframe>
+  </section>
+
+  <div class="caption" id="caption" hidden>
+    <div class="caption-left">
+      <span class="caption-title" id="captionTitle"></span>
+      <span class="caption-year" id="captionYear" hidden></span>
+    </div>
+    <div class="status-wrap" id="statusWrap">
+      <div class="cycle-toggle" id="cycleToggle" hidden>
+        <button class="cycle-btn" id="cyclePrev">❮</button>
+        <span class="cycle-val" id="cycleVal">1</span>
+        <button class="cycle-btn" id="cycleNext">❯</button>
+      </div>
+      <div class="status-actions" id="statusActions" hidden></div>
+      <div class="counter-wrap" id="counterWrap" hidden>
+        <button class="counter-btn" id="countUp">▲</button>
+        <span class="counter-val" id="countVal">1</span>
+        <button class="counter-btn" id="countDown">▼</button>
+      </div>
+    </div>
+    <div class="rating" id="rating" hidden>
+      <div class="stars" id="stars"></div>
+      <span class="rating-value" id="ratingValue">—</span>
+    </div>
+  </div>
+
+  <div class="series-nav" id="seriesNav" hidden>
+    <div class="series-nav-label">Сезон</div>
+    <div class="seasons-row" id="seasonsRow"></div>
+    <div class="series-nav-label-row">
+      <div class="series-nav-label">Серии</div>
+      <button class="season-toggle-btn" id="seasonToggleBtn" type="button">Выделить весь сезон</button>
+    </div>
+    <div class="episodes-row" id="episodesRow"></div>
+  </div>
+
+  <div class="extras" id="extras" hidden>
+    <div class="extra-block">
+      <div class="extra-header">
+        <span class="extra-title">Заметка</span>
+        <button class="btn-ghost btn-tiny" id="noteEditBtn" type="button">Добавить</button>
+      </div>
+      <div class="extra-body" id="noteBody" hidden></div>
+      <div class="extra-editor" id="noteEditor" hidden>
+        <textarea id="noteTextarea" rows="4" placeholder="Ваша заметка..."></textarea>
+        <div class="editor-actions">
+          <button class="btn-ghost btn-tiny" id="noteCancelBtn" type="button">Отмена</button>
+          <button class="btn-ghost btn-tiny" id="noteSaveBtn" type="button">Сохранить</button>
+        </div>
+      </div>
+    </div>
+    <div class="extra-block">
+      <div class="extra-header">
+        <span class="extra-title">Словарь</span>
+        <button class="btn-ghost btn-tiny" id="dictEditBtn" type="button">Добавить</button>
+      </div>
+      <div class="extra-body" id="dictBody" hidden></div>
+      <div class="extra-editor" id="dictEditor" hidden>
+        <textarea id="dictTextarea" rows="5" placeholder="hello — привет"></textarea>
+        <div class="editor-actions">
+          <button class="btn-ghost btn-tiny" id="dictTranslateBtn" type="button">Автоперевод</button>
+          <button class="btn-ghost btn-tiny" id="dictCancelBtn" type="button">Отмена</button>
+          <button class="btn-ghost btn-tiny" id="dictSaveBtn" type="button">Сохранить</button>
+        </div>
+      </div>
+    </div>
+    <div class="extra-block">
+      <div class="extra-header">
+        <span class="extra-title">Отзыв</span>
+        <button class="btn-ghost btn-tiny" id="reviewEditBtn" type="button">Добавить</button>
+      </div>
+      <div class="extra-body" id="reviewBody" hidden></div>
+      <div class="extra-editor" id="reviewEditor" hidden>
+        <textarea id="reviewTextarea" rows="4" placeholder="Ваш отзыв..."></textarea>
+        <div class="editor-actions">
+          <button class="btn-ghost btn-tiny" id="reviewCancelBtn" type="button">Отмена</button>
+          <button class="btn-ghost btn-tiny" id="reviewSaveBtn" type="button">Сохранить</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="hint">Данные из GitHub · История, оценки, сборники, даты в donfilms-user.json</p>
+</main>
+
+<input type="file" id="importFile" accept="application/json,.json" hidden />
+
+<div class="mode-menu" id="modeMenu" hidden role="menu">
+  <button class="mode-menu-item" type="button" data-mode="autumn" role="menuitemradio">
+    <span class="mode-menu-icon">🍁</span><span class="mode-menu-label">Осень</span><span class="mode-menu-check">✓</span>
+  </button>
+  <button class="mode-menu-item" type="button" data-mode="winter" role="menuitemradio">
+    <span class="mode-menu-icon">❄️</span><span class="mode-menu-label">Зима</span><span class="mode-menu-check">✓</span>
+  </button>
+  <button class="mode-menu-item" type="button" data-mode="spring" role="menuitemradio">
+    <span class="mode-menu-icon">🌸</span><span class="mode-menu-label">Весна</span><span class="mode-menu-check">✓</span>
+  </button>
+</div>
+
+<!-- ОКНО ИСТОЧНИКОВ -->
+<div class="modal-backdrop" id="syncModal" hidden>
+  <div class="modal" style="max-width: 620px;">
+    <h3>Источники данных</h3>
+    <p style="margin:0; font-size:13px; line-height:1.55; color: var(--muted);">
+      Добавьте репозитории с фильмами. Выберите, откуда читать фильмы, и укажите
+      <b style="color:var(--text)">один</b> репозиторий, куда сохранять историю и оценки.
+    </p>
+    <div id="sourcesList" style="display:flex; flex-direction:column; gap:8px; margin-top:4px;"></div>
+    <p id="sourcesEmpty" style="margin:0; font-size:13px; color:var(--muted); padding:6px 0;">Нет добавленных источников.</p>
+    <p id="sourcesDiag" style="margin:0; font-size:11.5px; color:var(--muted); padding:2px 0;"></p>
+
+    <div class="divider" style="height:1px; background:var(--border); margin:6px 0;"></div>
+
+    <div style="display:flex; flex-direction:column; gap:8px;">
+      <div style="font-size:12px; font-weight:600; letter-spacing:.02em;">Добавить источник</div>
+
+      <input id="srcName" type="text" placeholder="Название (например, Мои фильмы)"
+             style="width:100%; height:42px; padding:0 14px; border:1px solid var(--border); border-radius:10px; background:rgba(0,0,0,.35); color:var(--text); font:inherit; outline:none;" />
+
+      <input id="srcUrl" type="text" placeholder="Ссылка на GitHub (напр. https://github.com/user/repo)"
+             style="width:100%; height:42px; padding:0 14px; border:1px solid var(--border); border-radius:10px; background:rgba(0,0,0,.35); color:var(--text); font:inherit; outline:none;" />
+
+      <input id="srcToken" type="password" placeholder="Токен (оставьте пустым, если публичный)"
+             style="width:100%; height:42px; padding:0 14px; border:1px solid var(--border); border-radius:10px; background:rgba(0,0,0,.35); color:var(--text); font:inherit; outline:none;" />
+
+      <div style="display:flex; gap:18px; align-items:center; padding:2px 0;">
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:13px; user-select:none;">
+          <input type="checkbox" id="srcReadMovies" checked style="width:16px; height:16px; accent-color: var(--accent); cursor:pointer;" />
+          Читать фильмы
+        </label>
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:13px; user-select:none;">
+          <input type="checkbox" id="srcSaveSaves" style="width:16px; height:16px; accent-color: var(--accent); cursor:pointer;" />
+          Сохранять сейвы
+        </label>
+      </div>
+
+      <p id="srcError" style="margin:0; font-size:12px; color:var(--red); display:none;"></p>
+
+      <button class="btn-ghost" id="srcAddBtn" type="button"
+              style="height:42px; width:100%; font-weight:600;">Добавить</button>
+    </div>
+
+    <div class="modal-actions" style="justify-content:flex-end;">
+      <button class="btn-ghost" id="syncRefreshDbBtn" type="button">Обновить базу</button>
+      <button class="btn-ghost" id="syncCloseBtn" type="button">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<!-- ОКНО КОНФЛИКТА ДАННЫХ -->
+<div class="modal-backdrop" id="syncConflictModal" hidden>
+  <div class="modal" style="max-width: 450px;">
+    <h3>Конфликт данных</h3>
+    <p style="font-size: 14px; color: var(--muted); line-height: 1.5;">Локальные данные и данные на GitHub отличаются. Какие данные вы хотите использовать?</p>
+
+    <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 10px;">
+      <button class="btn-ghost" id="syncKeepLocal" style="text-align: left; height: auto; padding: 14px; flex-direction: column; align-items: flex-start; gap: 4px;">
+        <div style="font-weight: 600; color: #fff; font-size: 14px;">Данные с этого устройства</div>
+        <div style="font-size: 12px; color: var(--muted);" id="syncLocalTime">—</div>
+      </button>
+
+      <button class="btn-ghost" id="syncKeepRemote" style="text-align: left; height: auto; padding: 14px; flex-direction: column; align-items: flex-start; gap: 4px;">
+        <div style="font-weight: 600; color: #fff; font-size: 14px;">Данные из GitHub (облако)</div>
+        <div style="font-size: 12px; color: var(--muted);" id="syncRemoteTime">—</div>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/github.js"></script>
+<script src="js/state.js"></script>
+<script src="js/sources.js"></script>
+<script src="js/userdata.js"></script>
+<script src="js/db.js"></script>
+<script src="js/progress.js"></script>
+<script src="js/search.js"></script>
+<script src="js/render.js"></script>
+<script src="js/activity.js"></script>
+<script src="js/player.js"></script>
+<script src="js/extras.js"></script>
+<script src="js/sync.js"></script>
+<script src="js/season.js"></script>
+<script src="js/nav.js"></script>
+<script src="js/main.js"></script>
+
+</body>
+</html>
