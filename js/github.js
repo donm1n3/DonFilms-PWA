@@ -18,7 +18,7 @@ DF.github = {
     return null;
   },
   sourceToJsonUrl(src) {
-    return `https://raw.githubusercontent.com/${src.owner}/${src.repo}/refs/heads/${src.branch}/${src.path}`;
+    return `https://raw.githubusercontent.com/${src.owner}/${src.repo}/${src.branch}/${src.path}`;
   },
   sourceApiUrl(src) {
     return `https://api.github.com/repos/${src.owner}/${src.repo}/contents/${src.path}?ref=${encodeURIComponent(src.branch)}`;
@@ -26,5 +26,17 @@ DF.github = {
   getSavesApiUrl(src) {
     const p = src.savesPath || 'donfilms-user.json';
     return `https://api.github.com/repos/${src.owner}/${src.repo}/contents/${encodeURIComponent(p)}?ref=${encodeURIComponent(src.branch)}`;
+  },
+  getUserDataUrl(src) {
+    return `https://raw.githubusercontent.com/${src.owner}/${src.repo}/${src.branch}/user/userdata.json`;
+  },
+  getProfilePictureUrl(src) {
+    return `https://raw.githubusercontent.com/${src.owner}/${src.repo}/${src.branch}/user/profilepicture.png`;
+  },
+  getUserDataApiUrl(src) {
+    return `https://api.github.com/repos/${src.owner}/${src.repo}/contents/user/userdata.json?ref=${encodeURIComponent(src.branch)}`;
+  },
+  getProfilePictureApiUrl(src) {
+    return `https://api.github.com/repos/${src.owner}/${src.repo}/contents/user/profilepicture.png?ref=${encodeURIComponent(src.branch)}`;
   }
 };

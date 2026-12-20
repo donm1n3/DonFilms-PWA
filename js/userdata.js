@@ -48,7 +48,6 @@ window.DF = window.DF || {};
     if (obj.watchDates) Object.assign(newWatchDates, obj.watchDates);
     if (obj.activeCycle) Object.assign(newActiveCycle, obj.activeCycle);
 
-    // Миграция типов в истории и сборниках: series → tv_shows, movie → movies
     const newHistory = (Array.isArray(obj.history) ? obj.history : []).map(h => ({
       ...h,
       type: normType(h.type)
@@ -92,5 +91,185 @@ window.DF = window.DF || {};
     if (DF.sync && DF.sync.schedulePush) DF.sync.schedulePush();
   }
 
-  DF.userdata = { normalizeUserData, loadUserDataFromLocal, saveUserDataToLocal, saveUserData, normType };
+  // --- Профиль ---
+  const PROFILE_CACHE = { data: null, srcKey: null, ts: 0 };
+
+  function getProfileSource() {
+    const sources = (DF.state && DF.state.sources) || [];
+    const saveSrc = sources.find(s => s && s.saveSaves && s.owner && s.repo);
+    return saveSrc || null;
+  }
+
+  async function fetchApiJson(url, headers) {
+    const res = await fetch(url + `&t=${Date.now()}`, { headers, cache: 'no-store' });
+    if (!res.ok) throw new Error('API ' + res.status);
+    const meta = await res.json();
+    return JSON.parse(atob(meta.content.replace(/\n/g, '')));
+  }
+
+  async function fetchApiImage(url, headers) {
+    const res = await fetch(url + `&t=${Date.now()}`, { headers, cache: 'no-store' });
+    if (!res.ok) throw new Error('API img ' + res.status);
+    const meta = await res.json();
+    const mime = (meta.name && /\.png$/i.test(meta.name)) ? 'image/png' : 'image/jpeg';
+    return `data:${mime};base64,${meta.content.replace(/\n/g, '')}`;
+  }
+
+  async function fetchProfile() {
+    const src = getProfileSource();
+    if (!src) return null;
+
+    const cacheKey = `${src.owner}/${src.repo}/${src.branch}`;
+    if (PROFILE_CACHE.srcKey === cacheKey && Date.now() - PROFILE_CACHE.ts < 60_000) {
+      return PROFILE_CACHE.data;
+    }
+
+    const token = DF.sources.getTokenFor(src);
+    const headers = token ? { Authorization: `Bearer ${token}` } : {};
+
+    let profile = null;
+    let avatarData = '';
+
+    try {
+      profile = await fetchApiJson(DF.github.getUserDataApiUrl(src), headers);
+    } catch (e) {
+      console.warn('[profile] API json failed:', e);
+    }
+
+    if (!profile) {
+      try {
+        const res = await fetch(`${DF.github.getUserDataUrl(src)}?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error('raw ' + res.status);
+        profile = await res.json();
+      } catch (e) {
+        console.warn('[profile] raw json failed:', e);
+      }
+    }
+
+    if (!profile) return null;
+
+    try {
+      avatarData = await fetchApiImage(DF.github.getProfilePictureApiUrl(src), headers);
+    } catch (e) {
+      console.warn('[profile] API avatar failed:', e);
+    }
+
+    if (!avatarData) avatarData = DF.github.getProfilePictureUrl(src);
+
+    profile.avatar = avatarData;
+
+    PROFILE_CACHE.data = profile;
+    PROFILE_CACHE.srcKey = cacheKey;
+    PROFILE_CACHE.ts = Date.now();
+    return profile;
+  }
+
+  function countWatched() {
+    const ud = (DF.state && DF.state.userData) || {};
+    const status = ud.status || {};
+    const db = (DF.state && DF.state.dbCache) || null;
+
+    let movies = 0, series = 0;
+
+    for (const [id, st] of Object.entries(status)) {
+      const state = typeof st === 'string' ? st : st?.state;
+      if (state !== 'watched') continue;
+
+      let type = null;
+      if (db && db.items) {
+        const item = db.items[id] || (Array.isArray(db.items) ? db.items.find(x => x && x.id === id) : null);
+        if (item) type = item.type;
+      }
+      if (!type) type = ud.watched && ud.watched[id] ? 'tv_shows' : 'movies';
+
+      if (type === 'tv_shows' || type === 'series') series++;
+      else movies++;
+    }
+
+    // если сериалы отмечены через watched, но status не проставлен
+    if (ud.watched) {
+      for (const id of Object.keys(ud.watched)) {
+        const st = status[id];
+        const state = typeof st === 'string' ? st : st?.state;
+        if (state === 'watched') continue;
+        series++;
+      }
+    }
+
+    return { movies, series, total: movies + series };
+  }
+
+  function renderProfile(profile) {
+    const btn = document.getElementById('profileBtn');
+    const empty = document.getElementById('profileEmpty');
+    const content = document.getElementById('profileContent');
+    if (!btn || !empty || !content) return;
+
+    if (!profile) {
+      btn.innerHTML = '';
+      btn.classList.remove('is-ready');
+      btn.title = 'Профиль не подключён';
+      empty.hidden = false;
+      content.hidden = true;
+      return;
+    }
+
+    btn.innerHTML = `<img src="${profile.avatar}" alt="">`;
+    btn.classList.add('is-ready');
+    btn.title = profile.user || profile.name || profile.username || 'Профиль';
+
+    empty.hidden = true;
+    content.hidden = false;
+
+    document.getElementById('profileAvatar').src = profile.avatar;
+
+    const displayName = profile.user || profile.name || profile.username || '—';
+    document.getElementById('profileName').textContent = displayName;
+    document.getElementById('profileUser').textContent = profile.username ? '@' + profile.username : '';
+
+    const descEl = document.getElementById('profileDesc');
+    if (profile.description) {
+      descEl.textContent = profile.description;
+      descEl.hidden = false;
+    } else {
+      descEl.hidden = true;
+    }
+
+    const c = countWatched();
+    const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    set('profileMovies', c.movies);
+    set('profileSeries', c.series);
+    set('profileTotal', c.total);
+  }
+
+  async function refreshProfile() {
+    const profile = await fetchProfile();
+    renderProfile(profile);
+    return profile;
+  }
+
+  function initProfileUI() {
+    const btn = document.getElementById('profileBtn');
+    const modal = document.getElementById('profileModal');
+    const close = document.getElementById('profileCloseBtn');
+    if (!btn || !modal) return;
+
+    btn.addEventListener('click', async () => {
+      modal.hidden = false;
+      await refreshProfile();
+    });
+
+    close.addEventListener('click', () => { modal.hidden = true; });
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) modal.hidden = true;
+    });
+
+    setTimeout(refreshProfile, 300);
+  }
+
+  DF.userdata = {
+    normalizeUserData, loadUserDataFromLocal, saveUserDataToLocal, saveUserData, normType,
+    refreshProfile, initProfileUI, countWatched
+  };
 })();

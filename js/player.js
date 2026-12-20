@@ -110,7 +110,17 @@ window.DF = window.DF || {};
   }
 
   function renderSeriesNav(item) {
-    if(!item.seasons) { els.seriesNav.hidden = true; return; }
+    if (!item.seasons || !Object.keys(item.seasons).length) {
+      if (st.dbCache && item?.id && DF.db && DF.db.getItem) {
+        const full = DF.db.getItem(st.dbCache, item.id, item.category || item.type);
+        if (full && full.seasons) {
+          item.seasons = full.seasons;
+          if (st.currentItem && st.currentItem.id === item.id) st.currentItem.seasons = full.seasons;
+        }
+      }
+    }
+
+    if (!item.seasons || !Object.keys(item.seasons).length) { els.seriesNav.hidden = true; return; }
     els.seriesNav.hidden = false;
     const seasons = Object.keys(item.seasons).map(Number).sort((a,b)=>a-b);
     const cyc = st.userData.activeCycle[item.id] || 1;

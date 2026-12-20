@@ -32,6 +32,7 @@ window.DF = window.DF || {};
   try { DF.sync.init(); } catch (e) { console.error('sync.init:', e); }
   try { DF.nav.init(); } catch (e) { console.error('nav.init:', e); }
   try { DF.season.init(); } catch (e) { console.error('season.init:', e); }
+  try { DF.userdata.initProfileUI(); } catch (e) { console.error('userdata.initProfileUI:', e); }
 
   try { DF.sync.updateSyncUI(); } catch (e) { console.error('sync.updateSyncUI:', e); }
   try { DF.render.setState('idle'); } catch (e) { console.error('render.setState idle:', e); }
